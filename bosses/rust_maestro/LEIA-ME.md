@@ -60,8 +60,28 @@ Valem as mesmas proteções da Madame:
 - Cancelar, aparar ou vencer desliga os perigos.
 - O saco de ataques garante a pauta em toda fase.
 
+## Som e peso dos golpes (22/12/2026)
+
+Pedido do usuário: bibliotecas gratuitas, jazz dos anos 30, começando só por este chefão. **As músicas são
+provisórias até ele escolher**; as outras lutas continuam mudas até ele aprovar esta.
+
+- **Música presa ao compasso:** fases 1 e 2 a 100 bpm; fase 3 a 200 bpm (o dobro, para acelerar sem sair da
+  batida, porque na fase 3 só as notas correm mais, o compasso é o mesmo). A luta manda no tempo e a música
+  acompanha, em cada PC separadamente (`components/audio/fight_music.gd`).
+- **Os ataques saem sempre numa batida da fase.** Antes cada um atrasava um ou dois quadros.
+- **O som diz o que vem:** na pauta, tuba = nota do chão, trombone = meio, trompete = alta, sininho = parry. Batidinhas
+  na estante avisam pauta e batutada; catraca, metrônomo; vapor, ondas e tubos; apito caindo, colcheias.
+- **Congelada:** 0,07 s no parry e 0,1 s no golpe levado, só do corpo de quem levou e só na tela dele. O relógio dos ataques
+  não para (pararia a sincronia online e a música). Botão apertado nela vale assim que o corpo solta.
+- **Tremor:** nos golpes dele, no dano, no parry e nos especiais. Desliga em Configurações, aba Vídeo.
+- **Trocar uma música:** ajustar o andamento para 100 ou 200 bpm, começar o arquivo numa batida, pôr `loop_offset` (na aba
+  Importar) num múltiplo de 0,6 s, trocar em `songs` no nó FightAudio e acertar o tom em `KEYS` (`maestro_cues.gd`).
+- **Levar para outro chefão:** pôr os nós FightAudio e FightImpact na cena da luta e marcar os sons dos ataques com
+  `AttackCues`. Fontes e licenças em `CREDITOS.md`.
+
 ## Arquivos
 
+- `maestro_cues.gd`: sons e tremores de cada ataque, na linha do tempo dele.
 - `rust_maestro_boss.gd`: cérebro (fases, compasso, alvos, dano dobrado na caixa).
 - `maestro_actor.gd`: boneco articulado (peças, poses, regência no compasso, vapor dos
   tubos, caixa de música). As peças vêm de `tools/cut_maestro_rig.py`. Para refazer:
@@ -74,6 +94,7 @@ Valem as mesmas proteções da Madame:
 
 ## Testes
 
+- `tests/test_fight_audio.tscn` (sem `--fixed-fps`): som, compasso, congelada e tremor.
 - `tests/test_maestro.tscn`: porta, vida/fases, compasso, nenhum ponto parado seguro
   (6 posições × 3 alturas × 3 fases), cada ataque desenha e machuca, alcance da batuta,
   aviso travado, parry, combos, reverência com tiro de verdade, vitória, derrota, toque

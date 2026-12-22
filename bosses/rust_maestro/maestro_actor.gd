@@ -58,6 +58,8 @@ var _flash_cooldown := 0.0
 var _blast := 0.0
 var _steam := SteamPuffs.new()
 var _music_box := MusicBox.new()
+var _hold := 0.0
+var _hold_cooldown := 0.0
 
 
 ## Vapor dos tubos: bolinhas que sobem, crescem e somem. Só visual (cada PC sorteia o seu).
@@ -175,6 +177,13 @@ func _box(area: Area2D, label: String, parent: Node, at: Vector2, size: Vector2)
 
 
 func _process(delta: float) -> void:
+	_hold_cooldown = maxf(0.0, _hold_cooldown - delta)
+	if _hold > 0.0:
+		# Tranco: a pose para e o corpo vibra no lugar; os ataques seguem andando.
+		_hold -= delta
+		_art.position.x = -FEET.x * ART_SCALE + (6.0 if int(_hold * 60.0) % 2 == 0 else -6.0)
+		_art.modulate = Color(1.9, 1.7, 1.5)
+		return
 	_flash = maxf(0.0, _flash - delta)
 	_flash_cooldown = maxf(0.0, _flash_cooldown - delta)
 	_blast = maxf(0.0, _blast - delta)
@@ -226,6 +235,15 @@ func flash() -> void:
 		return
 	_flash = 0.07
 	_flash_cooldown = 0.24
+
+
+## Trava a pose por `seconds` num golpe pesado. Falso se acabou de travar (golpes em série não o deixam parado).
+func hitstop(seconds: float) -> bool:
+	if defeated or _hold_cooldown > 0.0:
+		return false
+	_hold = seconds
+	_hold_cooldown = 0.35
+	return true
 
 
 ## Abre (ou fecha) a caixa de música: aberta, o corpo para de levar tiro e só ela conta.

@@ -5,6 +5,9 @@ extends Node
 ## Também cria o DuoActs (bônus em dupla). Na vitória calcula a nota da dupla (FightGrade),
 ## registra no save (SaveGame) e manda o resultado para o cliente.
 
+## A luta acabou neste PC (antes da tela de fim).
+signal ended(victory: bool)
+
 const END_SCREEN := preload("res://core/ui/fight_end_screen.gd")
 
 ## O chefão precisa ter o sinal `defeated`.
@@ -52,6 +55,7 @@ func _end(victory: bool, result := {}) -> void:
 	if _ended:
 		return
 	_ended = true
+	ended.emit(victory)
 	if victory and result.is_empty() and (not Network.is_online() or Network.is_host()):
 		result = _victory_result()
 	# Ninguém mais se mexe (e os botões da tela de fim não são apertados sem querer).

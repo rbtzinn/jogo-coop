@@ -45,6 +45,7 @@ var _duration := 0.0
 var _bows := false
 var _props := {}
 var _warnings: Array[Dictionary] = []
+var cues := AttackCues.new()
 var _staff_glow := 0.0
 var _rod := Vector2.INF
 
@@ -68,7 +69,9 @@ func _on_begin() -> void:
 	for i in 4:
 		shifts.append((1.0 if rng.randf() < 0.5 else -1.0) * rng.randf_range(190.0, 260.0))
 	notes = _build_notes()
+	MaestroCues.fill(cues, self)
 	_tick(0.0)
+	cues.advance(0.0)
 
 
 ## Partitura sorteada pela semente (igual nos dois PCs). Garante as três faixas na pauta simples, para que
@@ -111,6 +114,11 @@ func _random_lane() -> int:
 	return Lane.LOW if roll < 0.45 else (Lane.MID if roll < 0.8 else Lane.HIGH)
 
 
+## Este ataque termina com a reverência (fase 3)?
+func bows() -> bool:
+	return _bows
+
+
 func prop(key: String, kind: StringName, at: Vector2, hot := true, parry := false) -> MaestroThreat:
 	if not _props.has(key):
 		var node := MaestroThreat.new()
@@ -141,6 +149,7 @@ func warn(shape: StringName, from: Vector2, to: Vector2, width: float) -> void:
 
 func _on_tick(_delta: float) -> void:
 	_tick(elapsed)
+	cues.advance(elapsed)
 
 
 func _tick(t: float) -> void:

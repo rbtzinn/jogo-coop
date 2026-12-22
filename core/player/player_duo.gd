@@ -99,6 +99,7 @@ func _check_pyramid() -> void:
 			_pyramid_cooldown = PYRAMID_COOLDOWN
 			_player.global_position.y = head_y
 			_player._on_parry_success()
+			Sound.play(&"parry")
 			_player.applause.add_stars(1.0)
 			_player.applause.parries += 1
 			ParryFlash.spawn(_player.global_position)

@@ -11,6 +11,8 @@ extends Node2D
 signal defeated
 ## Uma fase nova começou (0, 1, 2...), com o nome para o letreiro.
 signal phase_started(phase: int, title: String)
+## Um ataque começou neste PC. `skip`: quanto dele já tinha passado (atraso da rede).
+signal attack_started(attack_name: StringName, skip: float)
 
 ## Quanto tempo o "quem bateu mais" lembra (segundos).
 const DAMAGE_MEMORY := 4.0
@@ -117,6 +119,7 @@ func play_attack(attack_name: StringName, seed_value: int, skip: float, args: Ar
 		phase_started.emit(phase, phase_titles[phase])
 	_current = $Attacks.get_node(NodePath(attack_name))
 	_current.begin(seed_value, skip, args)
+	attack_started.emit(attack_name, skip)
 
 
 ## Dado que o host decidiu no meio de um ataque (chega pelo BossSync no cliente; no host, o ataque já usou).

@@ -40,6 +40,8 @@ const TOUCH_SIZES: Array[float] = [0.8, 1.0, 1.2, 1.4]
 ## Tamanho da interface (menus e textos), ver UiTheme.ui_scale.
 const UI_SCALE_NAMES := ["Normal", "Grande", "Enorme"]
 const UI_SCALES: Array[float] = [1.0, 1.2, 1.4]
+## Volume da música e dos efeitos (o primeiro desliga), ver Sound.
+const VOLUME_NAMES := ["Desligado", "20%", "40%", "60%", "80%", "100%"]
 const TOUCH_OPACITY_NAMES := ["Leve", "Normal", "Forte"]
 const TOUCH_OPACITIES: Array[float] = [0.55, 1.0, 1.4]
 
@@ -49,6 +51,10 @@ var window_size_index := 0
 var vsync := false
 var fps_limit_index := 4
 var show_fps := false
+var music_volume_index := 4
+var effects_volume_index := 5
+## Tremor da tela nos golpes (dá para desligar: incomoda algumas pessoas).
+var screen_shake := true
 ## Teclado: a tecla de "cima" também pula (travando a mira, ela mira para cima).
 var up_jumps := true
 ## Mostrar o ping até o parceiro durante a partida online.
@@ -245,6 +251,9 @@ func _save() -> void:
 	file.set_value("video", "vsync", vsync)
 	file.set_value("video", "fps_limit_index", fps_limit_index)
 	file.set_value("video", "show_fps", show_fps)
+	file.set_value("video", "screen_shake", screen_shake)
+	file.set_value("sound", "music_volume_index", music_volume_index)
+	file.set_value("sound", "effects_volume_index", effects_volume_index)
 	file.set_value("controls", "up_jumps", up_jumps)
 	file.set_value("network", "last_join_address", last_join_address)
 	file.set_value("network", "show_ping", show_ping)
@@ -274,6 +283,9 @@ func _load() -> void:
 	vsync = file.get_value("video", "vsync", vsync)
 	fps_limit_index = clampi(file.get_value("video", "fps_limit_index", fps_limit_index), 0, FPS_LIMITS.size() - 1)
 	show_fps = file.get_value("video", "show_fps", show_fps)
+	screen_shake = file.get_value("video", "screen_shake", screen_shake)
+	music_volume_index = clampi(file.get_value("sound", "music_volume_index", music_volume_index), 0, VOLUME_NAMES.size() - 1)
+	effects_volume_index = clampi(file.get_value("sound", "effects_volume_index", effects_volume_index), 0, VOLUME_NAMES.size() - 1)
 	up_jumps = file.get_value("controls", "up_jumps", up_jumps)
 	last_join_address = file.get_value("network", "last_join_address", last_join_address)
 	show_ping = file.get_value("network", "show_ping", show_ping)

@@ -45,6 +45,7 @@ func register_parry(player_name: String) -> void:
 	if player_name in _parried_by:
 		return
 	_parried_by.append(player_name)
+	Sound.play(&"parry")
 	if _parried_msec >= 0:
 		return
 	_parried_msec = Time.get_ticks_msec()

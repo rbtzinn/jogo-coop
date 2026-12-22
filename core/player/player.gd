@@ -19,6 +19,11 @@ const BALLOON_SWAY_SPEED := 1.6
 const BALLOON_OUT_Y := -40.0
 ## Quique do parry (fração do pulo normal).
 const PARRY_BOUNCE := 0.9
+## Congelada do corpo no parry e no golpe levado (segundos; só nas lutas com FightImpact).
+const PARRY_FREEZE := 0.07
+const HURT_FREEZE := 0.1
+## O que o parceiro faz soa mais baixo (dB), para cada um ouvir primeiro o próprio personagem.
+const PARTNER_VOLUME := -7.0
 
 ## Cena do personagem desenhado (palhaço, acrobata...).
 @export var character: PackedScene
@@ -86,6 +91,9 @@ var _drop_timer := 0.0
 var _on_platform := false
 var _stand_height := 0.0
 var _hurt_timer := 0.0
+## Congelada do golpe (FightImpact): quanto falta e o que foi apertado no meio dela.
+var _freeze := 0.0
+var _frozen_presses := {&"jump_pressed": false, &"dash_pressed": false, &"special_pressed": false}
 var _balloon_origin_x := 0.0
 var _balloon_time := 0.0
 
@@ -161,6 +169,9 @@ func _physics_process(delta: float) -> void:
 		rig.update_pose(delta, velocity, false, false, Vector2(facing, 0), run_speed, false)
 		sync.send_state(self, Vector2(facing, 0))
 		return
+	if _is_frozen(delta):
+		sync.send_state(self, get_aim_direction())
+		return
 	# Pulo durante qualquer trecho do dash pode aparar, inclusive deslizando no chão.
 	# Fora do dash, preserva o pulo normal/coyote e a tentativa de parry só no ar.
 	var dashing := is_dashing()
@@ -195,6 +206,7 @@ func _physics_process(delta: float) -> void:
 	if is_on_floor() and not was_on_floor:
 		rig.play_land()
 		Fx.spawn(DUST_SCENE, global_position)
+		Sound.play(&"land")
 
 	visual.scale.x = facing
 	var aim := get_aim_direction()
@@ -227,7 +239,10 @@ func _follow_remote_state(delta: float) -> void:
 	if state.on_floor and not _remote_on_floor:
 		rig.play_land()
 		Fx.spawn(DUST_SCENE, global_position)
+	if not state.on_floor and _remote_on_floor and velocity.y < -200.0:
+		Sound.play(&"jump", PARTNER_VOLUME)
 	if state.dashing and not _remote_dashing:
+		Sound.play(&"dash", PARTNER_VOLUME)
 		Fx.spawn(DUST_SCENE, global_position + Vector2(-facing * 20.0, -30.0))
 	_remote_on_floor = state.on_floor
 	_remote_dashing = state.dashing
@@ -319,6 +334,7 @@ func _process_jump() -> void:
 		velocity.y = _jump_velocity
 		_jump_buffer_timer = 0.0
 		_coyote_timer = 0.0
+		Sound.play(&"jump")
 
 
 func _process_run(delta: float) -> void:
@@ -366,6 +382,7 @@ func _try_start_dash() -> void:
 			_dash_vector = wanted.normalized()
 	_dash_timer = _dash_length()
 	velocity = _dash_vector * dash_speed
+	Sound.play(&"dash")
 	Fx.spawn(DUST_SCENE, global_position + Vector2(-facing * 20.0, -30.0))
 	match loadout.trick:
 		"magic_smoke":
@@ -479,12 +496,15 @@ func _on_hurt(from_position: Vector2) -> void:
 	velocity = Vector2(away * knockback.x, knockback.y)
 	_hurt_timer = hurt_stun_time
 	show_hurt()
+	FightImpact.freeze(self, HURT_FREEZE)
+	FightImpact.shake(12.0, 0.35)
 
 
 ## Só desenho: o susto do golpe no personagem (também chamado no PC do parceiro, quando a vida
 ## chega pela rede).
 func show_hurt() -> void:
 	rig.play_hurt(hurt_stun_time)
+	Sound.play(&"hurt", 0.0 if is_multiplayer_authority() else PARTNER_VOLUME)
 
 
 func _on_parry_success() -> void:
@@ -501,6 +521,27 @@ func _on_parry_success() -> void:
 	_jump_buffer_timer = 0.0
 	# O aperto virou parry: não guarda como pulo para quando tocar o chão.
 	input.jump_pressed = false
+	FightImpact.freeze(self, PARRY_FREEZE)
+	FightImpact.shake(5.0, 0.15)
+
+
+## Para o corpo no lugar por `seconds` (FightImpact.freeze). Quem está congelado não leva dano.
+func freeze(seconds: float) -> void:
+	_freeze = maxf(_freeze, seconds)
+
+
+## Congelado agora? O que for apertado enquanto isso vale assim que o corpo solta (o controle não "engole" botão).
+func _is_frozen(delta: float) -> bool:
+	if _freeze > 0.0:
+		_freeze -= delta
+		for press: StringName in _frozen_presses:
+			_frozen_presses[press] = _frozen_presses[press] or input.get(press)
+		return true
+	for press: StringName in _frozen_presses:
+		if _frozen_presses[press]:
+			input.set(press, true)
+			_frozen_presses[press] = false
+	return false
 
 
 ## Caído: sobe como balão balançando, até o parceiro reviver ou sair pela tela.
@@ -519,6 +560,10 @@ func _process_balloon(delta: float) -> void:
 
 
 func _on_downed() -> void:
+	_freeze = 0.0
+	Sound.play(&"hurt")
+	Sound.play(&"downed")
+	FightImpact.shake(14.0, 0.5)
 	special.cancel()
 	if crouching:
 		crouching = false
@@ -536,6 +581,7 @@ func _on_downed() -> void:
 
 
 func _on_revived() -> void:
+	Sound.play(&"revive")
 	# Só desenho: o estouro desenhado fica no lugar do balão (o resgate já aconteceu).
 	balloon.pop()
 	balloon.set_active(false)

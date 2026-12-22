@@ -38,6 +38,7 @@ func _physics_process(delta: float) -> void:
 	if deals_damage:
 		hurtbox.take_hit(damage, source)
 	hits += 1
+	Sound.play(&"hit_boss", 4.0)
 	_cooldown = interval
 	hit_landed.emit()
 

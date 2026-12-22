@@ -49,6 +49,7 @@ func tick(delta: float, pressed: bool, can_start: bool) -> void:
 	if _grand != null and applause.full_stars() >= GRAND_COST:
 		applause.spend(GRAND_COST)
 		_grand.begin(_player, true, aim)
+		_grand_effects()
 		_player.sync.send_special(&"grand", aim)
 		_report_grand_number()
 	elif applause.spend(EX_COST):
@@ -73,6 +74,7 @@ func play_remote(kind: StringName, aim: Vector2) -> void:
 		&"grand":
 			if _grand != null:
 				_grand.begin(_player, false, aim)
+				_grand_effects()
 				_report_grand_number()
 
 
@@ -138,6 +140,11 @@ func _advance(delta: float) -> void:
 			_grace = maxf(_grand.grace, GRAND_MIN_INVINCIBLE - _grand.duration)
 			_player.player_health.protect(_grace)
 			_player.rig.play_special_ending()
+
+
+func _grand_effects() -> void:
+	Sound.play(&"grand")
+	FightImpact.shake(10.0, 0.6)
 
 
 func _report_grand_number() -> void:

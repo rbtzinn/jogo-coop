@@ -32,6 +32,7 @@ func _ready() -> void:
 	layout.add_child(tabs)
 	tabs.add_child(_build_touch_tab() if Device.is_touch() else _build_controls_tab())
 	tabs.add_child(_build_video_tab())
+	tabs.add_child(_build_sound_tab())
 	tabs.add_child(_build_network_tab())
 
 	var back := Button.new()
@@ -257,9 +258,29 @@ func _build_video_tab() -> Control:
 	_add_option(grid, "Limite de FPS", limits, Settings.fps_limit_index, &"fps_limit_index")
 	_add_toggle(grid, "VSync (evita imagem rasgada)", Settings.vsync, &"vsync")
 	_add_toggle(grid, "Mostrar FPS", Settings.show_fps, &"show_fps")
+	_add_toggle(grid, "Tremor da tela nos golpes", Settings.screen_shake, &"screen_shake")
 
 	var note := Label.new()
 	note.text = "Qualidade: Baixa desliga o filtro de filme e partículas;\nMédia usa filtro leve; Alta liga tudo."
+	note.add_theme_font_size_override("font_size", UiTheme.body_size(24))
+	note.add_theme_color_override("font_color", UiTheme.PAPER_INK_SOFT)
+	grid.add_child(note)
+	return grid
+
+
+## O crédito da música fica aqui porque a licença dela (CC BY) pede o nome do autor dentro do jogo.
+func _build_sound_tab() -> Control:
+	var grid := GridContainer.new()
+	grid.name = "Som"
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 40)
+	grid.add_theme_constant_override("v_separation", 18)
+
+	_add_option(grid, "Música", Settings.VOLUME_NAMES, Settings.music_volume_index, &"music_volume_index")
+	_add_option(grid, "Efeitos", Settings.VOLUME_NAMES, Settings.effects_volume_index, &"effects_volume_index")
+
+	var note := Label.new()
+	note.text = "Músicas: Kevin MacLeod (incompetech.com),\nlicença Creative Commons BY 4.0, adaptadas.\nEfeitos: autores do Freesound (CC0)."
 	note.add_theme_font_size_override("font_size", UiTheme.body_size(24))
 	note.add_theme_color_override("font_color", UiTheme.PAPER_INK_SOFT)
 	grid.add_child(note)

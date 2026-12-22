@@ -111,6 +111,7 @@ func _take_hit(hitbox: EnemyHitbox) -> void:
 		shield_hits -= 1
 		_start_invincibility(invincible_time)
 		CheerText.spawn(_player.global_position + Vector2(0, -170), "Fom-fom!", Color("ff5fa2"))
+		Sound.play(&"shield")
 		return
 	health.damage(hitbox.damage)
 	_player.sync.send_health(health.current)

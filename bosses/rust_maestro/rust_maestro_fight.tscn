@@ -10,6 +10,10 @@
 [ext_resource type="Script" path="res://core/debug/solo_character_switch.gd" id="8"]
 [ext_resource type="Script" path="res://core/debug/applause_cheat.gd" id="9"]
 [ext_resource type="Script" path="res://components/boss/arena_shots_pass_walls.gd" id="10"]
+[ext_resource type="Script" path="res://components/audio/fight_audio.gd" id="11"]
+[ext_resource type="Script" path="res://components/fx/fight_impact.gd" id="12"]
+[ext_resource type="AudioStream" path="res://bosses/rust_maestro/music/the_show_must_be_go.ogg" id="13"]
+[ext_resource type="AudioStream" path="res://bosses/rust_maestro/music/darxieland.ogg" id="14"]
 
 [sub_resource type="RectangleShape2D" id="floor"]
 size = Vector2(2200,160)
@@ -71,6 +75,17 @@ boss_path = NodePath("../RustMaestroBoss")
 boss_id = "rust_maestro"
 intro_text = "Maestro Ferrugem"
 target_time = 135.0
+
+[node name="FightAudio" type="Node" parent="."]
+script = ExtResource("11")
+boss_path = NodePath("../RustMaestroBoss")
+fight_path = NodePath("../Fight")
+boss_sounds = "res://bosses/rust_maestro/sounds"
+songs = Array[AudioStream]([ExtResource("13"),ExtResource("13"),ExtResource("14")])
+beat = 0.6
+
+[node name="FightImpact" type="Node" parent="."]
+script = ExtResource("12")
 
 [node name="SoloCharacterSwitch" type="Node" parent="."]
 script = ExtResource("8")

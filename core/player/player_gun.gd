@@ -12,6 +12,8 @@ const EX_SCENE := preload("res://components/projectile/big_cork.tscn")
 const CONFETTI_BLAST := preload("res://components/projectile/art/confetti_blast.tres")
 ## Cadência de cada pistola (segundos entre tiros).
 const INTERVALS := {"cork_gun": 0.12, "confetti_fan": 0.2, "juggling_club": 0.4, "soap_bubble": 0.18}
+const SHOT_SOUNDS := {"confetti_fan": &"shoot_confetti", "juggling_club": &"shoot_club",
+	"soap_bubble": &"shoot_bubble"}
 
 ## Pistola equipada (id do item).
 var weapon := "cork_gun"
@@ -45,6 +47,7 @@ func scaled(base: int, factor: float) -> int:
 
 ## Também usado para mostrar os tiros do jogador remoto (aí `deals_damage` = false).
 func spawn_projectile(aim: Vector2, muzzle_position: Vector2, deals_damage := true) -> void:
+	Sound.play(SHOT_SOUNDS.get(weapon, &"shoot_cork"), 0.0 if deals_damage else Player.PARTNER_VOLUME)
 	match weapon:
 		"confetti_fan":
 			# Desde 05/10/2026 (pedido do usuário: só acertava de perto) vai uns 830 px, num leque mais fechado.
@@ -76,6 +79,9 @@ func spawn_projectile(aim: Vector2, muzzle_position: Vector2, deals_damage := tr
 ## Tiro EX (gasta 1 estrela; quem cobra é o PlayerSpecial). Remoto: só visual.
 func spawn_ex(aim: Vector2, muzzle_position: Vector2, deals_damage := true) -> void:
 	var source := String(_player.name)
+	Sound.play(&"shoot_ex", 0.0 if deals_damage else Player.PARTNER_VOLUME)
+	if deals_damage:
+		FightImpact.shake(5.0, 0.18)
 	match weapon:
 		"confetti_fan":
 			AreaBlast.spawn(_player.global_position + Vector2(0, -70), 230.0, 6, 5, deals_damage, source,

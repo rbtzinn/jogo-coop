@@ -177,6 +177,9 @@ func _run() -> void:
 	PlayerSpawner.solo_slot = -1
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SaveGame.path))
 	print("FAILURES: ", failures)
+	# O teste corre mais rápido que o relógio: dá tempo real para a thread de áudio soltar os sons da luta.
+	OS.delay_msec(300)
+	await frames(2)
 	get_tree().quit(failures)
 
 

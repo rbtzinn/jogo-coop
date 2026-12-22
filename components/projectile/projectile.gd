@@ -132,6 +132,7 @@ func _on_area_entered(area: Area2D) -> void:
 	if not area is Hurtbox or is_queued_for_deletion() or _hit.has(area):
 		return
 	_hit[area] = true
+	Sound.play(&"hit_boss", 0.0 if deals_damage else Player.PARTNER_VOLUME)
 	if blast_damage > 0:
 		AreaBlast.spawn(global_position, 200.0, blast_damage, 1, deals_damage, source, Color("8fe3ff"),
 				BUBBLE_POP)
